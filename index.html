@@ -61,7 +61,9 @@ input,select,textarea,button{font-family:inherit}
       <sc-if value="{{ home.isMember }}"><div style="border-top:1px solid rgba(255,255,255,.18);margin-top:18px;padding-top:18px;font-size:13.5px;line-height:1.9"><div style="font-size:15px;color:#fff">สมาชิกทั้งหมด <b>12,480</b></div>สามัญ 9,812 คน · สมทบ 2,668 คน · วิสามัญ 38 หน่วยงาน · กิตติมศักดิ์ 24 คน<br>นักสังคมสงเคราะห์รับอนุญาต (สค.ร. / LSW) <b style="color:#fff">8,932</b> คน</div></sc-if>
     </div>
   </div>
-  <div style="flex:1 1 400px;background:#fff;display:flex;align-items:center;justify-content:center;padding:40px 24px">
+  <div style="flex:1 1 400px;background:#fff;display:flex;flex-direction:column;padding:16px 24px 40px">
+    <div style="display:flex;justify-content:flex-end;align-items:center;gap:6px;flex-wrap:wrap"><sc-for list="{{ home.top }}" as="x"><button onClick="{{ x.onClick }}" style="display:flex;align-items:center;gap:6px;border:{{ x.bd }};background:{{ x.bg }};color:{{ x.fg }};border-radius:9px;padding:8px 13px;cursor:pointer;font-family:inherit;font-size:13.5px;font-weight:600"><span style="font-family:'Material Symbols Rounded';font-size:18px;line-height:1">{{ x.icon }}</span>{{ x.t }}</button></sc-for></div>
+    <div style="flex:1;display:flex;align-items:center;justify-content:center;padding-top:24px">
     <div style="width:100%;max-width:380px">
       <div style="font-size:12.5px;font-weight:600;letter-spacing:.04em;color:{{ home.tagColor }};margin-bottom:18px">{{ home.tag }}</div>
       <sc-if value="{{ home.isMember }}"><div style="display:flex;gap:4px;border-bottom:1px solid #e1e6ed;margin-bottom:22px"><sc-for list="{{ home.tabs }}" as="t"><button onClick="{{ t.onClick }}" style="border:none;background:none;cursor:pointer;padding:8px 6px;margin-right:14px;font-size:15px;margin-bottom:-1px;border-bottom:2px solid {{ t.bd }};color:{{ t.fg }};font-weight:{{ t.fw }}">{{ t.l }}</button></sc-for></div></sc-if>
@@ -81,11 +83,8 @@ input,select,textarea,button{font-family:inherit}
       <button onClick="{{ home.go }}" style="width:100%;border:1px solid #cfd8e3;cursor:pointer;background:#fff;color:#15306a;padding:12px;border-radius:10px;font-size:15px;font-weight:600">เข้าสู่ระบบด้วย ThaID</button>
       <sc-if value="{{ home.isMember }}">
         <div style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:#5b6878">บัญชีเดโม:<sc-for list="{{ home.demos }}" as="d"><button onClick="{{ d.onClick }}" style="border:1px solid #cfd8e3;background:#f6f8fb;border-radius:999px;padding:4px 10px;font-size:12.5px;cursor:pointer;color:#15306a">{{ d.l }}</button></sc-for></div>
-        <button onClick="{{ home.toStaff }}" style="margin-top:18px;width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:1.5px solid #d42a3c;background:#fff5f6;border-radius:12px;padding:12px 14px;cursor:pointer;font-family:inherit"><span style="width:40px;height:40px;border-radius:10px;background:#d42a3c;color:#fff;display:flex;align-items:center;justify-content:center;flex:none"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1">admin_panel_settings</span></span><span style="flex:1"><b style="display:block;color:#a3202f;font-size:15px">เจ้าหน้าที่สภาวิชาชีพฯ</b><span style="font-size:12.5px;color:#5b6878">เข้าสู่ระบบเจ้าหน้าที่ / ผู้ตรวจ CPD</span></span><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;color:#a3202f">arrow_forward</span></button>
       </sc-if>
-      <div style="text-align:center;font-size:13.5px;color:#5b6878;margin-top:22px;line-height:1.9">
-        <sc-for list="{{ home.foot }}" as="x"><div>{{ x.t }} <button onClick="{{ x.onClick }}" style="border:none;background:none;padding:0;cursor:pointer;color:#1f7fb8;font-weight:600;text-decoration:underline;font-size:13.5px">{{ x.a }}</button>{{ x.t2 }}</div></sc-for>
-      </div>
+    </div>
     </div>
   </div>
 </div>
@@ -214,7 +213,7 @@ input,select,textarea,button{font-family:inherit}
     </header>
 
     <sc-if value="{{ v.stub }}">
-      <sc-if value="{{ legacy.has }}"><div style="border:1px solid #e1e6ed;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(16,32,60,.06)"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;background:#f6f8fb;border-bottom:1px solid #e1e6ed;font-size:12.5px;color:#5b6878"><span style="display:flex;align-items:center;gap:6px"><span style="font-family:'Material Symbols Rounded';font-size:18px;line-height:1">history</span>หน้าจอเดิมของระบบสมาชิก · swc/{{ legacy.file }}</span><a href="{{ legacy.src }}" target="_blank" style="color:#1f7fb8;font-weight:600;text-decoration:none">เปิดในแท็บใหม่ ↗</a></div><iframe src="{{ legacy.src }}" title="{{ title }}" style="width:100%;height:{{ legacy.h }};border:0;display:block;background:#f3f5f8"></iframe></div></sc-if>
+      <sc-if value="{{ legacy.has }}"><div style="position:relative;margin:{{ legacy.m }}"><iframe src="{{ legacy.src }}" title="{{ title }}" style="width:100%;height:{{ legacy.h }};border:0;display:block;background:#f3f5f8"></iframe></div></sc-if>
       <sc-if value="{{ legacy.none }}">
       <div style="background:#fafbfd;border:1px dashed #cfd8e3;border-radius:16px;padding:40px 24px;text-align:center;color:#5b6878">
         <span style="font-family:'Material Symbols Rounded';font-size:40px;line-height:1;color:#94a3b8">{{ stubIcon }}</span>
@@ -1584,7 +1583,7 @@ const USERS0=[{name:'ผู้ดูแลระบบ',role:'ผู้ดูแ
 const PERM_KEYS=['คิวงานพิจารณากิจกรรม','หลักสูตรรอพิจารณา','ศตน.2 รอพิจารณา','Assign งานให้ผู้ตรวจ','ยกเลิกคืนคะแนน','รายชื่อสมาชิก','ผู้ผ่านการประเมิน / รายงาน','ผลนำเข้าคะแนนของหน่วยงาน','หน่วยงาน','ผู้ตรวจและผู้ใช้งาน','ประกาศ','กล่องอีเมล'];
 const RMENUS=['คิวพิจารณากิจกรรม','ประเมินหน่วยคะแนน (ศตน.2)','สมาชิก','รายงาน','หลักสูตรรอพิจารณา','ยกเลิกคืนคะแนน','ค้นหากิจกรรมที่รับรอง'];
 const PARENT={oImportNew:'oImport',sClaim:'sQueue',sAssessD:'sAssess',sCourse:'sCourses'};
-const LEGACY={'ใบรับรองสมาชิกวิสามัญ':'member-certificate','ข้อมูลของฉัน':'member-dashboard','ข้อมูลส่วนตัว':'member-dashboard','คำขอของฉัน':'member-dashboard','สมัครสมาชิก':'member-apply','ขอเปลี่ยนชื่อ-นามสกุล':'member-name-change','เปลี่ยนประเภทสมาชิก':'member-type-change','สมัครสอบข้อเขียน/สัมภาษณ์':'member-exam-apply','สวัสดิการสมาชิก':'member-welfare','ใบเสร็จของฉัน':'member-receipts','ประวัติการชำระเงิน':'member-receipts','ข้อมูลส่วนบุคคล (PDPA)':'pdpa-consent','ข้อมูลองค์กร':'member-dashboard','สมาชิกในองค์กร':'member-certificate',
+const LEGACY={'เปลี่ยนรหัสผ่าน':'change-password','ใบรับรองสมาชิกวิสามัญ':'member-certificate','ข้อมูลของฉัน':'member-dashboard','ข้อมูลส่วนตัว':'member-dashboard','คำขอของฉัน':'member-dashboard','สมัครสมาชิก':'member-apply','ขอเปลี่ยนชื่อ-นามสกุล':'member-name-change','เปลี่ยนประเภทสมาชิก':'member-type-change','สมัครสอบข้อเขียน/สัมภาษณ์':'member-exam-apply','สวัสดิการสมาชิก':'member-welfare','ใบเสร็จของฉัน':'member-receipts','ประวัติการชำระเงิน':'member-receipts','ข้อมูลส่วนบุคคล (PDPA)':'pdpa-consent','ข้อมูลองค์กร':'member-dashboard','สมาชิกในองค์กร':'member-certificate',
 'ข้อมูลสมาชิก':'admin-members','สมาชิกกิตติมศักดิ์':'admin-honorary','คำขอเปลี่ยนชื่อ-นามสกุล':'admin-name-change','คำขอเปลี่ยนประเภทสมาชิก':'admin-type-change','คำขอสมัครสมาชิก':'admin-applications','คำขอสมัคร / ต่ออายุ':'admin-applications','คำขอใบอนุญาต':'admin-license-applications','เครื่องมือใบอนุญาต (กลุ่ม)':'admin-license-tools','ข้อมูลใบอนุญาต':'admin-licenses','พักใช้/เพิกถอนใบอนุญาต':'admin-license-sanctions','จัดการรอบสอบ':'admin-exam-rounds','คำขอสมัครสอบ':'admin-exam-applications','นำเข้า/ดูผลสอบ':'admin-exam-results','จัดการสอบสัมภาษณ์':'admin-interviews','การชำระเงิน':'admin-payments','คืนเงิน':'admin-refunds','กระทบยอดรายรับ':'admin-reconciliation','จัดการสวัสดิการสมาชิก':'admin-welfare','รายงานระบบสมาชิก':'admin-reports','ผู้ใช้งานระบบ':'admin-users','ประวัติการใช้งาน':'admin-audit-log','PDPA: ความยินยอม/คำขอ':'admin-pdpa','นายกสภาฯ/เลขาธิการฯ':'admin-council-officers','ประวัติการแจ้งเตือน':'admin-notifications'};
 const PERSIST=['cq','claims','as2','courses','orgImps','users','crx','crAsg','revAdj','revs','revEv','perms','rmenus','stage','slip','demoRv','demoCm'];
 const TITLES={oHome:'หน้าหลัก',pExam:'ค้นหาผลสอบ',oNew:'ขอรับรองกิจกรรม',oList:'กิจกรรมของหน่วยงาน',oImport:'นำเข้าคะแนน',oImportNew:'นำเข้าคะแนนสมาชิก',oReport:'รายงานกิจกรรม',sClaim:'พิจารณากิจกรรม',sAssessD:'พิจารณา ศตน.2',sCourse:'พิจารณาหลักสูตร',sUsers:'เจ้าหน้าที่และสิทธิ์',mHome:'หน้าหลัก',mCpd:'แดชบอร์ดหน่วยคะแนน CPD',mAdd:'เพิ่มกิจกรรมการศึกษาต่อเนื่อง',mList:'กิจกรรมของฉัน',mAssess:'ยื่นประเมินหน่วยคะแนน (ศตน.2)',mLicense:'ใบอนุญาตของฉัน',mCard:'บัตรสมาชิก',mCardRenew:'บัตรสมาชิก / ต่ออายุสมาชิก',mCourses:'ค้นหากิจกรรมที่สภาฯ รับรอง',sDash:'ภาพรวมระบบ',sQueue:'คิวงานพิจารณากิจกรรม',sAssign:'Assign งานให้ผู้ตรวจ',sAssess:'ขอประเมินหน่วยคะแนน (ศตน.2)',sCourses:'หลักสูตรขอรับรองจากหน่วยงาน',sRevoke:'ยกเลิกคืนคะแนน',sReport:'รายงานการศึกษาต่อเนื่อง',oDash:'แดชบอร์ดหน่วยงาน',oPrint:'พิมพ์เอกสารรับรองหลักสูตร'};
@@ -1688,6 +1687,7 @@ class Component extends DCLogic {
       signin:!isM||tab==='in',reg:isM&&tab==='reg',title:!isM?'เข้าสู่ระบบเจ้าหน้าที่':tab==='reg'?'สมัครใช้งานบัญชี':'เข้าสู่ระบบ',sub:!isM?'ใช้บัญชีที่ผู้ดูแลระบบออกให้เท่านั้น':tab==='reg'?'สำหรับบุคคลทั่วไปและองค์กรที่ต้องการสมัครสมาชิก สอบ หรือขอรับรองกิจกรรม':'สมาชิก บุคคลทั่วไป และบัญชีองค์กร ใช้ช่องเดียวกัน',userRef:this.userRef,
       user:isM?'somying.demo':'wanna.demo',btn:tab==='reg'&&isM?'สมัครใช้งานบัญชี':'เข้าสู่ระบบ',
       go:()=>{if(isM&&tab==='reg'){this.flash('สร้างบัญชีแล้ว · ยืนยันอีเมลเพื่อเริ่มใช้งาน');this.setState({loginTab:'in'});return;}if(!isM)return this.setRole('staff');login((this.userRef.current&&this.userRef.current.value)||'');},demos:[['สมาชิก','somying.demo'],['องค์กร (สมาชิกวิสามัญ)','demo_org1'],['องค์กร (ไม่เป็นสมาชิก)','demo_org_non']].map(([l,u])=>({l,onClick:()=>{if(this.userRef.current)this.userRef.current.value=u;login(u);}})),toStaff:sw('staff'),
+      top:(isM?[{t:'ตรวจสอบสมาชิก',icon:'person_search',onClick:pub},{t:'ผลสอบข้อเขียน',icon:'fact_check',onClick:()=>this.setState({role:'public',page:'pExam',bell:false})},{t:'เจ้าหน้าที่',icon:'admin_panel_settings',onClick:sw('staff'),hot:1}]:[{t:'ตรวจสอบสมาชิก',icon:'person_search',onClick:pub},{t:'สมาชิก',icon:'login',onClick:sw('member'),hot:1}]).map(x=>({...x,bd:x.hot?'1.5px solid #d42a3c':'1px solid transparent',bg:x.hot?'#fff5f6':'transparent',fg:x.hot?'#a3202f':'#15306a'})),
       foot:isM?[{t:'ต้องการตรวจสอบสถานะสมาชิก/ใบอนุญาต?',a:'ค้นหาที่นี่',t2:' (ไม่ต้องเข้าสู่ระบบ)',onClick:pub},{t:'ดูคะแนนสอบข้อเขียน?',a:'ค้นหาผลสอบ',t2:' (ไม่ต้องเข้าสู่ระบบ)',onClick:()=>this.setState({role:'public',page:'pExam',bell:false})}]:[{t:'เป็นสมาชิกสภาวิชาชีพฯ?',a:'เข้าสู่ระบบที่นี่',t2:'',onClick:sw('member')}]};
   }
   orgVals({s,go}){
@@ -2075,7 +2075,7 @@ class Component extends DCLogic {
     const isStub=pg.startsWith('x:');
     const title=isStub?pg.slice(2):(TITLES[pg]||'');
     const lf=isStub?LEGACY[pg.slice(2)]:null;
-    const legacy={has:!!lf,none:!lf,file:(lf||'')+'.html',src:'swc/'+(lf||'')+'.html?embed=1&demoRole='+(lf&&lf.indexOf('admin')===0?'admin_super':'member'),h:mob?'640px':'calc(100vh - 170px)'};
+    const legacy={has:!!lf,none:!lf,file:(lf||'')+'.html',src:'swc/'+(lf||'')+'.html?embed=1&demoRole='+(lf&&lf.indexOf('admin')===0?'admin_super':'member'),h:mob?'680px':'calc(100vh - 124px)',m:mob?'-16px -14px -40px':'-24px -32px -56px'};
     const v={[pg==='mCardRenew'?'mCard':pg]:true,stub:isStub};
     // notifications
     let notifs=[];
