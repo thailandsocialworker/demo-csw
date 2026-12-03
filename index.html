@@ -510,6 +510,25 @@ body.mobile .stepper{grid-template-columns:1fr;gap:14px}
 .cal-legend .cal-ev{width:auto}
 @media (max-width:640px){.cal-cell{min-height:52px;padding:4px}.cal-ev{font-size:0;height:6px;padding:0;border-radius:3px}.cal-more{display:none}}
 .cal-pick select{width:auto;min-width:130px;padding:6px 10px}
+.cal-modes{margin:4px 0 12px}
+.cal-tabs{display:flex;gap:22px;border-bottom:1px solid var(--line);margin-top:4px}
+.cal-tab{background:none;border:0;border-bottom:3px solid transparent;padding:8px 2px;font:inherit;font-weight:600;color:#2563A6;cursor:pointer}
+.cal-tab.on{border-bottom-color:#2563A6;color:var(--ink)}
+.cal-months{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin:18px auto 6px;max-width:640px}
+.cal-mon{display:flex;justify-content:center;align-items:center;gap:8px;padding:9px 10px;border:1px solid #bbb;border-radius:6px;background:linear-gradient(#fff,#e9e9e9);font:inherit;font-weight:600;color:var(--ink);cursor:pointer}
+.cal-mon.on{background:linear-gradient(#ef4444,#b91c1c);color:#fff;border-color:#b91c1c}
+.cal-badge{background:#222;color:#fff;border-radius:999px;font-size:12px;padding:1px 8px}
+.cal-mon.on .cal-badge{background:#fff;color:#b91c1c}
+.cal-tbl-wrap{overflow-x:auto}
+.cal-tbl{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--surface)}
+.cal-tbl th{background:#D9ECF8;color:#1b3b5a;font-weight:600;padding:9px 8px;border:1px solid #c6d9e8;text-align:left}
+.cal-tbl td{padding:9px 8px;border:1px solid #d9e2ec;vertical-align:top}
+.cal-tbl .c{text-align:center}
+@media (max-width:640px){.cal-months{grid-template-columns:1fr}}
+.cal-seg{display:inline-flex;border:1px solid #2563A6;border-radius:8px;overflow:hidden;margin:4px 0 12px}
+.cal-seg button{background:#fff;color:#2563A6;border:0;padding:7px 18px;font:inherit;font-weight:600;cursor:pointer}
+.cal-seg button+button{border-left:1px solid #2563A6}
+.cal-seg button.on{background:#2563A6;color:#fff}
 
 </style>
 </head>
@@ -1370,6 +1389,7 @@ function seed() {
   const k8 = { id: 'K8', orgId: 'O2', title: 'การนำเสนอผลงานวิชาการด้านผู้สูงอายุ', itemCode: '2.3', variant: 'default', startDate: D(2026,12,15), endDate: D(2026,12,15), hours: 3, scope: 'DOM', coordEmail: 'research@example.org', cat: 2, delivery: 'HYBRID', status: 'APPROVED',
     speakers: [], organizers: [], docs: [], comments: [], events: [{ at: D(2026,11,30), t: 'อนุมัติหลักสูตรแล้ว' }], createdAt: D(2026,11,30), createdBy: 'U4', unreadOrg: false, unmatched: [], imported: 0, approvedAt: D(2026,11,30), approvedBy: 'U1' };
   courses.push(k3, k4, k5, k6, k7, k8);
+  courses.forEach(k => { if (k.status === 'APPROVED' && k.approvedPts == null) k.approvedPts = courseMaxPts(k); });
   claims.push(
     C({ id: 'A-101', memberId: 'M6', itemCode: '1.1.1', variant: 'standard', title: 'ประชุมวิชาการด้านครอบครัว', activityDate: D(2026,6,1), hours: 6, requested: 6, approved: 6, status: 'APPROVED', assigneeId: 'U2', events: [{ at: D(2026,6,2), t: 'ยื่นกิจกรรม' }, { at: D(2026,6,10), t: 'อนุมัติ' }] }),
     C({ id: 'A-102', memberId: 'M6', itemCode: '2.3', variant: 'nat_first', title: 'นำเสนอผลงานวิชาการระดับชาติ (ปรับคะแนนหลังตรวจหลักฐาน)', activityDate: D(2026,3,14), requested: 8, approved: 4, status: 'APPROVED', assigneeId: 'U3',
@@ -1672,10 +1692,13 @@ function orgSubmitCourse(orgId, data, byId) {
   return k;
 }
 /** ผู้ตรวจอนุมัติหลักสูตร → นำเข้าคะแนนวิทยากรและผู้จัดตามหน่วยที่หน่วยงานกรอก (ไม่เกินเพดานข้อ 2.9 / 2.14) */
-function approveCourse(kid, byId) {
+/** คะแนนสูงสุดของหลักสูตรสำหรับผู้เข้าอบรม ตามกฎของรายการกิจกรรมและชั่วโมง (ค่าเริ่มต้นของการอนุมัติ) */
+function courseMaxPts(k) { return RULES.quoteClaim({ itemCode: k.itemCode, variant: k.variant, hours: k.hours, quantity: 1 }).max; }
+function approveCourse(kid, byId, pts) {
   const k = S.courses.find(x => x.id === kid);
   k.status = 'APPROVED'; k.approvedAt = new Date(S.today); k.approvedBy = byId;
-  k.events.push({ at: new Date(S.today), t: 'อนุมัติหลักสูตรแล้ว · นำเข้าคะแนนวิทยากรและผู้จัดอัตโนมัติ', by: byId });
+  k.approvedPts = pts == null ? courseMaxPts(k) : pts;
+  k.events.push({ at: new Date(S.today), t: `อนุมัติหลักสูตรแล้ว · คะแนนที่อนุมัติ ${k.approvedPts} · นำเข้าคะแนนวิทยากรและผู้จัดอัตโนมัติ`, by: byId });
   const unmatched = [];
   let imported = 0;
   const make = (mid, itemCode, variant, hours, pts, title, cat) => {
@@ -3435,10 +3458,10 @@ VIEWS.rCourse = () => {
       <div class="field" style="margin-bottom:6px"><label>Assign ให้ผู้ตรวจ</label>
         <select name="rev">${reviewers().map(u => `<option value="${u.id}" ${u.id === k.assigneeId ? 'selected' : ''}>${esc(u.name)} · งานค้าง ${openCount(u.id)}</option>`).join('')}</select></div>
       <button class="btn sm" type="submit">${k.assigneeId ? 'เปลี่ยนผู้รับผิดชอบ' : 'Assign'}</button></form>`;
-  const decide = k.status === 'APPROVED' ?`<div class="notice ok"><span class="ic">✓</span><div>อนุมัติโดย ${esc(userById(k.approvedBy)?.name || '-')} เมื่อ ${fmt(k.approvedAt)} · นำเข้าคะแนน ${k.imported || 0} รายการ${(k.unmatched || []).length ? ` · ไม่พบ: ${esc(k.unmatched.join(', '))}` : ''}</div></div>`
+  const decide = k.status === 'APPROVED' ?`<div class="notice ok"><span class="ic">✓</span><div>อนุมัติโดย ${esc(userById(k.approvedBy)?.name || '-')} เมื่อ ${fmt(k.approvedAt)} · คะแนนที่อนุมัติ ${k.approvedPts ?? '-'} · นำเข้าคะแนน ${k.imported || 0} รายการ${(k.unmatched || []).length ? ` · ไม่พบ: ${esc(k.unmatched.join(', '))}` : ''}</div></div>`
     : k.status === 'REJECTED' ? `<div class="notice bad"><span class="ic">✕</span><div>ไม่อนุมัติ: ${esc(k.reason || '')}</div></div>`
     : `<form class="card" data-form="cApprove" data-id="${k.id}" style="background:var(--bg)"><div class="meta" style="margin-bottom:8px">ระบบจะนำเข้าคะแนนตามหน่วยที่หน่วยงานกรอก และตัดให้ไม่เกินเพดานข้อ 2.9 / 2.14 โดยอัตโนมัติ</div>
-        <div class="row"><button class="btn ok" type="submit">อนุมัติและนำเข้าคะแนน</button></div></form>
+        <div class="field" style="margin-bottom:6px"><label>คะแนนที่อนุมัติให้ผู้เข้าอบรม (สูงสุด ${courseMaxPts(k)})</label><input type="number" name="pts" min="0" max="${courseMaxPts(k)}" step="0.25" value="${courseMaxPts(k)}" required></div><div class="row"><button class="btn ok" type="submit">อนุมัติและนำเข้าคะแนน</button></div></form>
         <form class="card" data-form="cNeed" data-id="${k.id}" style="background:var(--bg)"><div class="field" style="margin-bottom:6px"><label>ขอเอกสารเพิ่มเติมจากหน่วยงาน</label><textarea name="text" required></textarea></div><button class="btn warn sm" type="submit">ขอเอกสารเพิ่มเติม</button></form>
         <form class="card" data-form="cReject" data-id="${k.id}" style="background:var(--bg)"><div class="field" style="margin-bottom:6px"><label>ไม่อนุมัติ (เหตุผล)</label><input type="text" name="reason" required></div><button class="btn danger sm" type="submit">ไม่อนุมัติ</button></form>`;
   return `<div class="page-head"><div><h1>${esc(k.title)}</h1><p class="code">${k.id} · ${esc(orgById(k.orgId).name)} · ${fmt(k.startDate)}${k.startDate.getTime() !== k.endDate.getTime() ? ' – ' + fmt(k.endDate) : ''} · ${k.hours} ชม. · ${k.scope === 'INTL' ? 'ระหว่างประเทศ' : 'ในประเทศ'}</p></div>
@@ -3458,8 +3481,10 @@ VIEWS.rCourse = () => {
 FORMS.cComment = (f) => { courseComment(f.dataset.id, f.text.value, U.uid); toast('ส่งความเห็นถึงหน่วยงานแล้ว'); render(); };
 FORMS.assignCourse = (f) => { assignCourses([f.dataset.id], f.rev.value, U.uid); toast('Assign หลักสูตรแล้ว · แจ้งผู้ตรวจทางอีเมลแล้ว'); render(); };
 FORMS.cApprove = (f) => {
-  const r = approveCourse(f.dataset.id, U.uid);
-  openModal(`<h2>อนุมัติหลักสูตรแล้ว</h2><p style="margin-top:8px">นำเข้าคะแนนอัตโนมัติ <b>${r.imported}</b> รายการ</p>
+  const k0 = S.courses.find(x => x.id === f.dataset.id);
+  const pts = Math.min(Math.max(0, +f.pts.value || 0), courseMaxPts(k0));
+  const r = approveCourse(f.dataset.id, U.uid, pts);
+  openModal(`<h2>อนุมัติหลักสูตรแล้ว</h2><p style="margin-top:8px">คะแนนที่อนุมัติ <b>${pts}</b> · นำเข้าคะแนนอัตโนมัติ <b>${r.imported}</b> รายการ</p>
     ${r.unmatched.length ? `<div class="notice warn" style="margin-top:10px"><span class="ic">!</span><div>ไม่พบเลขใบอนุญาตในระบบ: ${esc(r.unmatched.join(', '))} · แจ้งหน่วยงานให้ตรวจสอบ</div></div>` : ''}
     <div class="acts"><button class="btn primary" data-cmd="close">ปิด</button></div>`);
   render();
@@ -3809,7 +3834,8 @@ const TYPE_RATE = { 1: '1 คะแนน/ชม. · ไม่เกิน 10 �
 VIEWS.pHome = () => {
   const pinned = S.announcements.filter(a => a.pinned).concat(S.announcements.filter(a => !a.pinned)).slice(0, 3);
   const latest = S.pub.slice(0, 3);
-  const upcoming = S.pub.filter(p => p.date >= S.today).sort((x, y) => x.date - y.date).slice(0, 3);
+  const upcoming = S.courses.filter(k => k.status === 'APPROVED' && k.startDate && new Date(k.endDate || k.startDate) >= S.today).sort((x, y) => x.startDate - y.startDate).slice(0, 3)
+    .map(k => ({ id: k.id, title: k.title, date: k.startDate, delivery: k.delivery, org: orgById(k.orgId)?.name || '' }));
   const cnt = (k) => S.pub.filter(p => p.cat === (k === 'CAT1' ? 'หมวด 1' : 'หมวด 2')).length;
   return `<section class="hero">
     <div class="hero-l"><div class="muted tiny" style="color:#C9D8EE">เกณฑ์ต่ออายุใบอนุญาต · รอบการสะสม 5 ปี</div>
@@ -3833,7 +3859,7 @@ VIEWS.pHome = () => {
     <div class="card"><div class="spread"><h2>กิจกรรมที่รับรองล่าสุด</h2><button class="btn sm ghost" data-go="pSearch">ดูทั้งหมด</button></div>
       ${latest.map(p => `<div class="course" style="margin-top:8px"><span class="id">${p.id}</span><b>${esc(p.title)}</b><span class="muted small">${esc(p.org)} · ${fmt(p.date)}</span></div>`).join('')}</div>
   </div>
-  <div class="card" style="margin-top:16px"><div class="spread"><h2>กิจกรรมที่กำลังจะมาถึง</h2><button class="btn sm ghost" data-go="pSearch">ค้นหาทั้งหมด</button></div>
+  <div class="card" style="margin-top:16px"><div class="spread"><h2>กิจกรรมที่กำลังจะมาถึง</h2><button class="btn sm ghost" data-go="pCal">ดูปฏิทินทั้งหมด</button></div>
     ${upcoming.map(p => `<div class="course" style="margin-top:8px"><span class="id">${p.id}</span><b>${esc(p.title)}</b><span class="muted small">${fmt(p.date)} · ${p.delivery ? DELIVERY_LABEL[p.delivery] + ' · ' : ''}${esc(p.org)}</span></div>`).join('') || '<div class="muted">ยังไม่มีกิจกรรมที่กำลังจะมาถึง</div>'}</div>
   <p class="muted tiny" style="margin-top:14px">ข้อมูลตัวอย่างเพื่อการนำเสนอ</p>`;
 };
@@ -3899,7 +3925,7 @@ const fmtRange = (k) => (dkey(k.startDate) === dkey(k.endDate || k.startDate) ? 
 const calCard = (k) => `<div class="course cal-card"><span class="id">${esc(k.id)}</span><b style="font-family:var(--head)">${esc(k.title)}</b>
   <span class="muted small">${esc(orgById(k.orgId)?.name || '')} · ${fmtRange(k)}</span>
   <span class="small"><b>ชนิดกิจกรรม</b> ${esc(itemFull(k.itemCode))}</span>
-  <div class="row" style="margin-top:auto"><span class="chip">${DELIVERY_LABEL[k.delivery] || '-'}</span><span class="chip">${k.hours} ชม.</span></div></div>`;
+  <div class="row" style="margin-top:auto"><span class="chip">${DELIVERY_LABEL[k.delivery] || '-'}</span><span class="chip">${k.hours} ชม.</span><span class="chip">${k.approvedPts ?? '-'} คะแนน</span></div></div>`;
 /** ช่วงปีที่เลือกได้: ครอบคลุมปีของหลักสูตรที่อนุมัติแล้วและปีปัจจุบัน เผื่อหนึ่งปีทั้งสองด้าน (และรวมปีที่กำลังดูอยู่เสมอ) */
 function calYears(current) {
   const ys = S.courses.filter(k => k.status === 'APPROVED' && k.startDate).flatMap(k => [new Date(k.startDate).getFullYear(), new Date(k.endDate || k.startDate).getFullYear()]);
@@ -3907,7 +3933,39 @@ function calYears(current) {
   const lo = Math.min(...ys) - 1, hi = Math.max(...ys) + 1;
   return Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
 }
+const calOverlap = (k, y, m) => new Date(k.startDate) <= new Date(y, m + 1, 0) && new Date(k.endDate || k.startDate) >= new Date(y, m, 1);
+CMDS.calMode = (arg) => { U.calMode = arg; render(); };
+CMDS.calYear = (arg) => { const c = calState(); c.y = Number(arg); c.day = null; render(); };
+CMDS.calMonth = (arg) => { const c = calState(); c.m = Number(arg); c.day = null; render(); };
+function calHead(mode) {
+  return `<div class="page-head"><div><h1>ปฏิทินการอบรม</h1><p>กิจกรรมที่สภาฯ อนุมัติหลักสูตรแล้วจะปรากฏในปฏิทินนี้โดยอัตโนมัติ · ${mode === 'cal' ? 'คลิกวันที่เพื่อดูรายละเอียด' : 'เลือกปีและเดือนเพื่อดูรายการ'}</p></div></div>
+  <div class="cal-seg" role="group" aria-label="รูปแบบการแสดงผล"><button type="button" class="${mode === 'cal' ? 'on' : ''}" data-cmd="calMode" data-arg="cal">ปฏิทิน</button><button type="button" class="${mode === 'tbl' ? 'on' : ''}" data-cmd="calMode" data-arg="tbl">ตาราง</button></div>`;
+}
+/** มุมมองตาราง: แท็บปี ปุ่มเดือนพร้อมจำนวน และตารางรายการในเดือนที่เลือก */
+function calTableView() {
+  const c = calState();
+  const list = S.courses.filter(k => k.status === 'APPROVED' && k.startDate && calOverlap(k, c.y, c.m)).sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+  const tabs = calYears(c.y).map(y => `<button type="button" class="cal-tab${y === c.y ? ' on' : ''}" data-cmd="calYear" data-arg="${y}">${y + 543}</button>`).join('');
+  const months = CAL_M_FULL.map((n, i) => {
+    const cnt = S.courses.filter(k => k.status === 'APPROVED' && k.startDate && calOverlap(k, c.y, i)).length;
+    return `<button type="button" class="cal-mon${i === c.m ? ' on' : ''}" data-cmd="calMonth" data-arg="${i}">${n}<span class="cal-badge">${cnt}</span></button>`;
+  }).join('');
+  const rows = list.map((k, i) => `<tr><td class="c">${i + 1}</td><td class="c">${esc(k.id)}</td>
+    <td>${esc(k.title)}<div class="muted small">${esc(itemFull(k.itemCode))}</div></td>
+    <td>${fmtRange(k)}</td><td class="c"><b>${k.approvedPts ?? '-'}</b><div style="color:#1E8E3E;font-weight:600;font-size:12px">อนุมัติแล้ว</div></td>
+    <td>${esc(orgById(k.orgId)?.name || '')}<div class="muted small">${DELIVERY_LABEL[k.delivery] || '-'}</div></td></tr>`).join('')
+    || '<tr><td colspan="6" class="c muted">ไม่มีกิจกรรมในเดือนนี้</td></tr>';
+  return `${calHead('tbl')}
+  <div class="card">
+    <div class="cal-tabs">${tabs}</div>
+    <div class="cal-months">${months}</div>
+  </div>
+  <h2 style="margin:20px 0 8px">ปฏิทินกิจกรรมประจำเดือน${CAL_M_FULL[c.m]} ${c.y + 543}</h2>
+  <div class="cal-tbl-wrap"><table class="cal-tbl"><thead><tr><th class="c">ลำดับ</th><th class="c">รหัส</th><th>ชื่อโครงการ</th><th>วันที่จัด</th><th class="c">คะแนน</th><th>ผู้จัด</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="muted tiny" style="margin-top:14px">ข้อมูลตัวอย่างเพื่อการนำเสนอ</p>`;
+}
 VIEWS.pCal = () => {
+  if (U.calMode === 'tbl') return calTableView();
   const c = calState(), idx = calendarIndex();
   const first = new Date(c.y, c.m, 1), lastDay = new Date(c.y, c.m + 1, 0).getDate();
   const todayKey = dkey(S.today);
@@ -3930,7 +3988,7 @@ VIEWS.pCal = () => {
     heading = `กิจกรรมในเดือน${CAL_M_FULL[c.m]} ${c.y + 543}`;
     list = monthCourses.map(calCard).join('') || '<div class="muted">ไม่มีกิจกรรมในเดือนนี้</div>';
   }
-  return `<div class="page-head"><div><h1>ปฏิทินการอบรม</h1><p>กิจกรรมที่สภาฯ อนุมัติหลักสูตรแล้วจะปรากฏในปฏิทินนี้โดยอัตโนมัติ · คลิกวันที่เพื่อดูรายละเอียด</p></div></div>
+  return `${calHead('cal')}
   <div class="card">
     <div class="spread"><div class="row"><button class="btn sm ghost" data-cmd="calNav" data-arg="-1">‹ เดือนก่อน</button>
       <button class="btn sm ghost" data-cmd="calToday">วันนี้</button></div>
